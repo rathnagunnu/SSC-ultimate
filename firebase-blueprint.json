@@ -1,0 +1,131 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated SSC CGL aspirant profile and study preferences synced across devices.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document path." },
+        "displayName": { "type": "string", "description": "Aspirant display name (1..60 chars)." },
+        "languageCode": { "type": "string", "enum": ["en", "te", "hi"], "description": "Primary study language." },
+        "themeMode": { "type": "string", "enum": ["system", "light", "dark"], "description": "Liquid Glass theme mode." },
+        "dailyTargetHours": { "type": "number", "description": "Daily study hour goal (1..12)." },
+        "studyStreakDays": { "type": "integer", "description": "Consecutive study days." },
+        "totalLearningMinutes": { "type": "integer", "description": "Cumulative study minutes." },
+        "role": { "type": "string", "enum": ["aspirant"], "description": "Immutable student role." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "languageCode", "themeMode", "dailyTargetHours", "studyStreakDays", "totalLearningMinutes", "role", "createdAt", "updatedAt"]
+    },
+    "TopicProgressCloud": {
+      "title": "TopicProgressCloud",
+      "description": "Per-topic syllabus completion, bookmark, and spaced-repetition state.",
+      "type": "object",
+      "properties": {
+        "topicId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "bookmarked": { "type": "boolean" },
+        "revisionCount": { "type": "integer" },
+        "confidenceScore": { "type": "integer" },
+        "nextRevisionMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["topicId", "subjectId", "completed", "bookmarked", "revisionCount", "confidenceScore", "nextRevisionMillis", "createdAt", "updatedAt"]
+    },
+    "MockAttemptCloud": {
+      "title": "MockAttemptCloud",
+      "description": "Completed SSC CGL mock test scorecard synced for cross-device analytics.",
+      "type": "object",
+      "properties": {
+        "templateId": { "type": "string" },
+        "title": { "type": "string" },
+        "tier": { "type": "string" },
+        "totalQuestions": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "incorrectCount": { "type": "integer" },
+        "unattemptedCount": { "type": "integer" },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "accuracyPercent": { "type": "number" },
+        "durationSeconds": { "type": "integer" },
+        "weakSubjectId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["templateId", "title", "tier", "totalQuestions", "correctCount", "incorrectCount", "unattemptedCount", "score", "maxScore", "accuracyPercent", "durationSeconds", "weakSubjectId", "createdAt"]
+    },
+    "StudyNoteCloud": {
+      "title": "StudyNoteCloud",
+      "description": "Personal, formula, mistake, or revision note synced to cloud.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string", "enum": ["Personal", "Formula", "Mistake", "Revision"] },
+        "tags": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "category", "tags", "pinned", "createdAt", "updatedAt"]
+    },
+    "AiFeedbackCloud": {
+      "title": "AiFeedbackCloud",
+      "description": "Quality control feedback submitted by aspirants on AI responses.",
+      "type": "object",
+      "properties": {
+        "serviceMode": { "type": "string" },
+        "queryText": { "type": "string" },
+        "rating": { "type": "string", "enum": ["helpful", "inaccurate"] },
+        "comment": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serviceMode", "queryText", "rating", "comment", "createdAt"]
+    },
+    "AiGeneratedQuestionCloud": {
+      "title": "AiGeneratedQuestionCloud",
+      "description": "AI-generated original practice MCQ explicitly labeled as AI-generated (never PYQ).",
+      "type": "object",
+      "properties": {
+        "subjectId": { "type": "string" },
+        "topicTitle": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "promptText": { "type": "string" },
+        "options": { "type": "array" },
+        "correctIndex": { "type": "integer" },
+        "explanation": { "type": "string" },
+        "aiLabeled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subjectId", "topicTitle", "difficulty", "promptText", "options", "correctIndex", "explanation", "aiLabeled", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private aspirant profile and preferences isolated by Firebase Auth UID."
+    },
+    "/users/{userId}/topicProgress/{topicId}": {
+      "schema": { "$ref": "#/entities/TopicProgressCloud" },
+      "description": "Per-user syllabus topic mastery and spaced repetition state."
+    },
+    "/users/{userId}/mockAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/MockAttemptCloud" },
+      "description": "Per-user mock test scorecards and weakness history."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudyNoteCloud" },
+      "description": "Per-user personal, formula, and mistake notes."
+    },
+    "/users/{userId}/aiFeedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/AiFeedbackCloud" },
+      "description": "Per-user AI answer quality feedback records."
+    },
+    "/users/{userId}/aiGeneratedQuestions/{questionId}": {
+      "schema": { "$ref": "#/entities/AiGeneratedQuestionCloud" },
+      "description": "Per-user saved AI-generated practice questions."
+    }
+  }
+}

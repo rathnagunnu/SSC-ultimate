@@ -1,0 +1,6 @@
+{
+  "name": "SSC CGL Ultimate",
+  "description": "Free multilingual AI-powered SSC CGL exam preparation platform with full Tier I & II syllabus, verified PYQ bank, timed mock test simulator, flashcards with spaced repetition, study planner, DEST typing lab, analytics, and Gemini AI personal tutor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
